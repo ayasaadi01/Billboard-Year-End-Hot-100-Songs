@@ -1,26 +1,22 @@
 # Task 3: Interactive dashboard - Milan Marcak
-# Part 1: Load the data and check it
+# Part 2: Empty Dash app
 
 import pandas as pd
+from dash import Dash, html
 
-# Read the CSV file made by the scraper
+# Load data
 df = pd.read_csv("all_years.csv")
 
 # Rename the first column for easier use
 df = df.rename(columns={"No.": "Rank"})
 
-# Data loaded correctly check
-print("First 5 rows:")
-print(df.head())
+# Dash app
+app = Dash(__name__)
 
-print("Last 5 rows:")
-print(df.tail())
+app.layout = html.Div([
+    html.H1("Billboard Year-End Hot 100 Dashboard"),
+    html.P("Rows loaded: " + str(len(df)))
+])
 
-print("Shape (rows, columns):")
-print(df.shape)
-
-print("Column names:")
-print(df.columns)
-
-print("Missing values per column:")
-print(df.isna().sum())
+if __name__ == "__main__":
+    app.run(debug=True)
