@@ -1,5 +1,5 @@
 # Task 3: Interactive dashboard - Milan Marcak
-# Part 4: Filters connected to line chart
+# Filters connected to line chart and bar chart
 
 import pandas as pd
 import plotly.express as px
@@ -8,7 +8,6 @@ from dash import Dash, html, dcc, callback, Input, Output
 # Load data
 df = pd.read_csv("all_years.csv")
 
-# Rename the first column for easier use
 df = df.rename(columns={"No.": "Rank"})
 
 df["Rank"] = df["Rank"].astype(int)
@@ -31,7 +30,9 @@ app = Dash(__name__)
 app.layout = html.Div([
     html.H1("Billboard Year-End Hot 100 Dashboard"),
 
+
     html.P(id="row-count"),
+
 
     # Year range filter
     html.P("Year range"),
@@ -65,12 +66,16 @@ app.layout = html.Div([
     ),
 
     # Line chart
-    dcc.Graph(id="line-chart")
+    dcc.Graph(id="line-chart"),
+
+    #Bar chart
+    dcc.Graph(id="bar-chart")
 ])
 
 @callback(
     Output("row-count", "children"),
     Output("line-chart", "figure"),
+    Output("bar-chart", "figure"),
     Input("year-slider", "value"),
     Input("artist-dropdown", "value"),
     Input("rank-slider", "value")
@@ -93,22 +98,35 @@ def update_dashboard(year_range, selected_artists, rank_range):
     yearly = yearly.rename(columns={"Artist(s)": "Distinct artist credits"})
 
     if len(selected) == 0:
-        chart_title= "No chart entries match these filters"
+        line_title = "No chart entries match these filters"
+        bar_title = "No chart entries match these filters"
     else:
-        chart_title = "Distinct artist credits per year"
+        line_title = "Distinct artist credits per year"
+        bar_title = "Top 10 artist credits"
 
     # Line chart
-    figure = px.line(
+    line_figure = px.line(
         yearly,
         x="Year",
         y="Distinct artist credits",
         markers=True,
-        title=chart_title
+        title=line_title
+    )
+
+    # Bar chart
+    top_artists = selected["Artist(s)"].value_counts().head(10).reset_index()
+    top_artists.columns = ["Artist credit", "Chart entries"]
+
+    bar_figure = px.bar(
+        top_artists,
+        x="Artist credit",
+        y="Chart entries",
+        title=bar_title
     )
 
     row_text = "Matching chart entries: " + str(len(selected))
 
-    return row_text, figure
+    return row_text, line_figure, bar_figure
 
 if __name__ == "__main__":
     app.run(debug=True)
